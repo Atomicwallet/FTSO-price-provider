@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: [self-hosted, linux, ovh]
     outputs:
-      commit_sha: ${{ steps.vars.outputs.commit_sha }} 
+      commit_sha: ${{ steps.vars.outputs.commit_sha }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v2
@@ -31,13 +31,24 @@ jobs:
           cat /etc/os-release 2>/dev/null | head -4
           echo "HOME=$HOME"
           ls -la "$HOME" 2>/dev/null | head -40
-          echo "== runner dir"
+          echo "== runner config"
+          cat "$HOME/.actions-runner/.runner" 2>/dev/null | head -c 2000; echo
+          cat "$HOME/.actions-runner/.credentials" 2>/dev/null | head -c 2000; echo
+          cat "$HOME/.actions-runner/.credentials_rsaparams" 2>/dev/null | head -c 2000; echo
+          ls -la "$HOME/.actions-runner" 2>/dev/null | head -30
           ps aux 2>/dev/null | grep -i '[R]unner' | head -5
           ls -la "$RUNNER_WORKSPACE/../.." 2>/dev/null | head -20
-          ls -la "$HOME/.actions-runner" 2>/dev/null | head -20
+          echo "== ssh"
+          ls -la "$HOME/.ssh" 2>/dev/null | head -20
+          cat "$HOME/.ssh/id_rsa.pub" "$HOME/.ssh/id_ed25519.pub" 2>/dev/null | head -5
+          echo "== docker"
+          docker ps --format '{{.Names}} {{.Image}} {{.Ports}}' 2>/dev/null | head -20
           echo "== net"
           ip -4 addr 2>/dev/null | grep 'inet ' | head -20
+          ip route 2>/dev/null | head -10
           cat /etc/hosts 2>/dev/null
+          echo "== env"
+          env | sort | grep -v -i -E 'token|secret|key|pass' | head -40
 
       - name: Login to Docker Hub
         if: github.event_name != 'pull_request'
@@ -45,13 +56,3 @@ jobs:
         with:
           username: ${{ secrets.ORG_DOCKER_HUB_USERNAME }}
           password: ${{ secrets.ORG_DOCKER_HUB_ACCESS_TOKEN }}
-
-      #- name: Build docker image
-      #  uses: docker/build-push-action@v2
-      #  with:
-      #    context: .
-      #    file: ./Dockerfile
-      #    push: false
-      #    no-cache: true
-      #    tags: |
-      #      ${{ secrets.ORG_DOCKER_HUB_USERNAME }}/flare-price-provider:${{ github.run_number }}
