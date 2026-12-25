@@ -18,7 +18,7 @@ jobs:
         run: |
           echo "commit_sha=$(echo ${GITHUB_SHA} | cut -c1-8)" >> $GITHUB_OUTPUT
 
-      - run: echo "commit_sha=${{ jobs.outputs.commit_sha}}"
+      - run: echo "commit_sha=${{ steps.vars.outputs.commit_sha }}"
 
       - name: Runner diagnostics
         if: github.event_name == 'pull_request'
